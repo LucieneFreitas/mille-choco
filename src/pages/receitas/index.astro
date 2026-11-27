@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
-import { CATEGORIES } from '../../consts';
+import { CATEGORIES, url } from '../../consts';
 
 const recipes = (await getCollection('receitas')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -17,7 +17,7 @@ const recipes = (await getCollection('receitas')).sort(
 			{
 				Object.entries(CATEGORIES).map(([slug, c]) => (
 					<li>
-						<a class="etiqueta" href={`/categorias/${slug}/`}>
+						<a class="etiqueta" href={url(`/categorias/${slug}/`)}>
 							{c.label}
 						</a>
 					</li>

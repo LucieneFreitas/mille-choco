@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Drip from '../components/Drip.astro';
 import RecipeCard from '../components/RecipeCard.astro';
-import { CATEGORIES } from '../consts';
+import { CATEGORIES, url } from '../consts';
 
 const recipes = (await getCollection('receitas')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -39,7 +39,7 @@ const latest = recipes.filter((r) => r !== featured).slice(0, 3);
 	<section class="container bloco" aria-labelledby="t-novas">
 		<div class="cabeca">
 			<h2 id="t-novas">Receitas novas</h2>
-			<a href="/receitas/">Ver todas as receitas</a>
+			<a href={url("/receitas/")}>Ver todas as receitas</a>
 		</div>
 		<div class="grade">
 			{latest.map((r) => <RecipeCard recipe={r} />)}
@@ -52,7 +52,7 @@ const latest = recipes.filter((r) => r !== featured).slice(0, 3);
 			{
 				Object.entries(CATEGORIES).map(([slug, c]) => (
 					<li>
-						<a href={`/categorias/${slug}/`} style={`--cor: ${c.color}`}>
+						<a href={url(`/categorias/${slug}/`)} style={`--cor: ${c.color}`}>
 							{c.label}
 						</a>
 					</li>

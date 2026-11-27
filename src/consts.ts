@@ -15,3 +15,7 @@ export const CATEGORIES = {
 
 export type CategoryKey = keyof typeof CATEGORIES;
 export const CATEGORY_KEYS = Object.keys(CATEGORIES) as [CategoryKey, ...CategoryKey[]];
+
+// Monta links internos respeitando a subpasta do site (ex.: /mille-choco no GitHub Pages).
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+export const url = (path: string) => `${BASE}${path}`;

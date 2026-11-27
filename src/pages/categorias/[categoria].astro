@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
-import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from '../../consts';
+import { CATEGORIES, CATEGORY_KEYS, type CategoryKey, url } from '../../consts';
 
 export function getStaticPaths() {
 	return CATEGORY_KEYS.map((categoria) => ({ params: { categoria } }));
@@ -18,7 +18,7 @@ const recipes = (await getCollection('receitas', (r) => r.data.category === cate
 <Base title={cat.label} description={`Receitas da categoria ${cat.label} no MILLE CHOCO.`}>
 	<div class="container topo" style={`--cor: ${cat.color}`}>
 		<h1>{cat.label}</h1>
-		<p><a href="/receitas/">Ver todas as receitas</a></p>
+		<p><a href={url("/receitas/")}>Ver todas as receitas</a></p>
 	</div>
 	<div class="container">
 		{
@@ -28,7 +28,7 @@ const recipes = (await getCollection('receitas', (r) => r.data.category === cate
 				</div>
 			) : (
 				<p class="vazio">
-					Ainda não tem receita nesta categoria. Enquanto isso, veja as <a href="/receitas/">outras receitas</a>.
+					Ainda não tem receita nesta categoria. Enquanto isso, veja as <a href={url("/receitas/")}>outras receitas</a>.
 				</p>
 			)
 		}

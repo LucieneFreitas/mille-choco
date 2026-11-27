@@ -1,5 +1,5 @@
 ---
-import { SITE_TITLE, CATEGORIES } from '../consts';
+import { SITE_TITLE, CATEGORIES, url } from '../consts';
 const year = new Date().getFullYear();
 ---
 
@@ -15,7 +15,7 @@ const year = new Date().getFullYear();
 				{
 					Object.entries(CATEGORIES).map(([slug, c]) => (
 						<li>
-							<a href={`/categorias/${slug}/`}>{c.label}</a>
+							<a href={url(`/categorias/${slug}/`)}>{c.label}</a>
 						</li>
 					))
 				}
@@ -25,7 +25,7 @@ const year = new Date().getFullYear();
 			Calorias por porção são estimativas. Se você tem diabetes ou segue uma dieta específica,
 			converse com seu nutricionista.
 		</p>
-		<p class="copy">© {year} {SITE_TITLE}. <a href="/rss.xml">Receba as receitas novas por RSS</a>.</p>
+		<p class="copy">© {year} {SITE_TITLE}. <a href={url("/rss.xml")}>Receba as receitas novas por RSS</a>.</p>
 	</div>
 </footer>
 

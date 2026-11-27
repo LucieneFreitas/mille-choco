@@ -1,5 +1,5 @@
 ---
-import { SITE_TITLE } from '../consts';
+import { SITE_TITLE, url } from '../consts';
 
 interface Props {
 	compact?: boolean;
@@ -7,14 +7,14 @@ interface Props {
 const { compact = true } = Astro.props;
 const path = Astro.url.pathname;
 const links = [
-	{ href: '/receitas/', label: 'Receitas' },
-	{ href: '/sobre/', label: 'Sobre' },
+	{ href: url('/receitas/'), label: 'Receitas' },
+	{ href: url('/sobre/'), label: 'Sobre' },
 ];
 ---
 
 <header class:list={['topo', { compacto: compact }]}>
 	<div class="container barra">
-		<a class="marca" href="/" aria-label={`${SITE_TITLE}, página inicial`}>
+		<a class="marca" href={url("/")} aria-label={`${SITE_TITLE}, página inicial`}>
 			{compact ? SITE_TITLE : ''}
 		</a>
 		<nav aria-label="Principal">

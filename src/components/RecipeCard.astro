@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { CATEGORIES } from '../consts';
+import { CATEGORIES, url } from '../consts';
 import Ilustracao from './Ilustracao.astro';
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 const { recipe, size = 'normal' } = Astro.props;
 const { title, description, category, time, kcal, image, imageAlt, imageCredit, illustration } = recipe.data;
 const cat = CATEGORIES[category];
-const href = `/receitas/${recipe.id}/`;
+const href = url(`/receitas/${recipe.id}/`);
 ---
 
 <article class:list={['card', size]}>
@@ -28,7 +28,7 @@ const href = `/receitas/${recipe.id}/`;
 		}
 	</a>
 	<div class="texto">
-		<a class="etiqueta" href={`/categorias/${category}/`}>{cat.label}</a>
+		<a class="etiqueta" href={url(`/categorias/${category}/`)}>{cat.label}</a>
 		<h3><a href={href}>{title}</a></h3>
 		<p>{description}</p>
 		<p class="info">{time} min, cerca de {kcal} kcal por porção</p>

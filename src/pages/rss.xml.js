@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { SITE_TITLE, SITE_DESCRIPTION, url } from '../consts';
 
 export async function GET(context) {
 	const recipes = await getCollection('receitas');
@@ -15,7 +15,7 @@ export async function GET(context) {
 				title: r.data.title,
 				description: r.data.description,
 				pubDate: r.data.pubDate,
-				link: `/receitas/${r.id}/`,
+				link: url(`/receitas/${r.id}/`),
 			})),
 	});
 }
