@@ -2,6 +2,12 @@
 
 Blog de receitas de doces e chocolates com menos açúcar, feito com [Astro](https://astro.build).
 
+**Site no ar:** https://lucienefreitas.github.io/mille-choco/
+
+## Como publicar uma atualização
+
+Salve as mudanças e envie para o GitHub (`git add -A`, `git commit -m "..."`, `git push`). O GitHub publica o site sozinho em 1 ou 2 minutos. Dá para acompanhar na aba **Actions** do repositório.
+
 ## Comandos
 
 | Comando           | O que faz                                       |
