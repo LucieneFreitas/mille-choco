@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from '../../consts';
+
+export function getStaticPaths() {
+	return CATEGORY_KEYS.map((categoria) => ({ params: { categoria } }));
+}
+
+const categoria = Astro.params.categoria as CategoryKey;
+const cat = CATEGORIES[categoria];
+const recipes = (await getCollection('receitas', (r) => r.data.category === categoria)).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<Base title={cat.label} description={`Receitas da categoria ${cat.label} no MILLE CHOCO.`}>
+	<div class="container topo" style={`--cor: ${cat.color}`}>
+		<h1>{cat.label}</h1>
+		<p><a href="/receitas/">Ver todas as receitas</a></p>
+	</div>
+	<div class="container">
+		{
+			recipes.length > 0 ? (
+				<div class="grade">
+					{recipes.map((r) => <RecipeCard recipe={r} />)}
+				</div>
+			) : (
+				<p class="vazio">
+					Ainda não tem receita nesta categoria. Enquanto isso, veja as <a href="/receitas/">outras receitas</a>.
+				</p>
+			)
+		}
+	</div>
+</Base>
+
+<style>
+	.topo {
+		padding-block: 3rem 2rem;
+	}
+	.topo h1 {
+		text-decoration: underline;
+		text-decoration-color: var(--cor);
+		text-decoration-thickness: 0.12em;
+		text-underline-offset: 0.12em;
+	}
+	.grade {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+		gap: 3rem 2rem;
+	}
+	.vazio {
+		font-size: 1.25rem;
+	}
+</style>

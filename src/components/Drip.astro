@@ -1,0 +1,47 @@
+---
+// Borda de chocolate escorrendo. Cada gota: [posição x, largura, comprimento].
+const drips: [number, number, number][] = [
+	[60, 46, 38], [170, 30, 22], [255, 58, 70], [380, 34, 30], [470, 50, 52],
+	[600, 28, 18], [690, 62, 84], [820, 36, 34], [915, 48, 58], [1040, 30, 24],
+	[1130, 54, 46],
+];
+const base = 14;
+let d = `M0 0 V${base}`;
+for (const [x, w, l] of drips) {
+	const a = x - w / 2;
+	const b = x + w / 2;
+	d += ` L${a} ${base}`;
+	d += ` C${x - w * 0.1} ${base} ${x - w * 0.42} ${base + l} ${x} ${base + l}`;
+	d += ` C${x + w * 0.42} ${base + l} ${x + w * 0.1} ${base} ${b} ${base}`;
+}
+d += ` L1200 ${base} V0 Z`;
+---
+
+<svg class="escorrido" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+	<path d={d} fill="var(--cacau)"></path>
+</svg>
+
+<style>
+	.escorrido {
+		display: block;
+		width: 100%;
+		height: clamp(3rem, 7vw, 6rem);
+		margin-top: -1px;
+		transform-origin: top;
+		/* Começa depois que o nome terminou de subir, na página inicial. */
+		animation: escorrer 1.4s var(--ease-out) 0.55s both;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.escorrido {
+			animation: none;
+		}
+	}
+	@keyframes escorrer {
+		from {
+			transform: scaleY(0.15);
+		}
+		to {
+			transform: scaleY(1);
+		}
+	}
+</style>

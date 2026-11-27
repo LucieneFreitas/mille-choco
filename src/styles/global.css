@@ -1,0 +1,135 @@
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/source-serif-4';
+
+:root {
+	--cacau: #2b1510;
+	--cacau-claro: #6b3a2a;
+	--framboesa: #d93a6a;
+	--framboesa-escuro: #b02852;
+	--pistache: #c8ddb0;
+	--pistache-escuro: #5d7a3e;
+	--merengue: #fff6f8;
+	--rosa: #f6dde3;
+	--caramelo: #e9a23b;
+
+	--display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+	--texto: 'Source Serif 4 Variable', Georgia, serif;
+
+	--largura: 72rem;
+	--leitura: 40rem;
+	--raio-grande: 2rem;
+	--raio-pequeno: 0.5rem;
+
+	/* Movimento */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--merengue);
+	color: var(--cacau);
+	font-family: var(--texto);
+	font-size: 1.125rem;
+	line-height: 1.65;
+	font-optical-sizing: auto;
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--display);
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+	margin: 0 0 0.5em;
+	text-wrap: balance;
+}
+
+h1 {
+	font-size: clamp(2.5rem, 6vw, 4.5rem);
+	font-weight: 800;
+}
+h2 {
+	font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+	font-weight: 750;
+}
+h3 {
+	font-size: 1.375rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+p {
+	margin: 0 0 1em;
+	text-wrap: pretty;
+}
+
+a {
+	color: var(--framboesa-escuro);
+	text-decoration-thickness: 0.08em;
+	text-underline-offset: 0.18em;
+}
+a:hover {
+	color: var(--cacau);
+}
+
+:focus-visible {
+	outline: 3px solid var(--framboesa);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+}
+
+.container {
+	width: min(100% - 2.5rem, var(--largura));
+	margin-inline: auto;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+.etiqueta {
+	display: inline-block;
+	font-family: var(--display);
+	font-size: 0.875rem;
+	font-weight: 600;
+	padding: 0.2em 0.75em;
+	border-radius: 999px;
+	background: var(--pistache);
+	color: var(--cacau);
+	text-decoration: none;
+}
+a.etiqueta:hover {
+	background: var(--cacau);
+	color: var(--merengue);
+}
+
+/* Movimento reduzido: sem deslocamentos, só mudanças suaves de opacidade e cor. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-property: opacity, color, background-color, border-color !important;
+	}
+}

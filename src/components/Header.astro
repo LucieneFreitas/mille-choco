@@ -1,0 +1,76 @@
+---
+import { SITE_TITLE } from '../consts';
+
+interface Props {
+	compact?: boolean;
+}
+const { compact = true } = Astro.props;
+const path = Astro.url.pathname;
+const links = [
+	{ href: '/receitas/', label: 'Receitas' },
+	{ href: '/sobre/', label: 'Sobre' },
+];
+---
+
+<header class:list={['topo', { compacto: compact }]}>
+	<div class="container barra">
+		<a class="marca" href="/" aria-label={`${SITE_TITLE}, página inicial`}>
+			{compact ? SITE_TITLE : ''}
+		</a>
+		<nav aria-label="Principal">
+			<ul>
+				{
+					links.map((l) => (
+						<li>
+							<a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>
+								{l.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</div>
+</header>
+
+<style>
+	.topo {
+		background: var(--cacau);
+		color: var(--merengue);
+	}
+	.barra {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 4rem;
+	}
+	.marca {
+		font-family: var(--display);
+		font-weight: 800;
+		font-size: 1.25rem;
+		letter-spacing: -0.03em;
+		color: var(--merengue);
+		text-decoration: none;
+	}
+	ul {
+		display: flex;
+		gap: 1.5rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	nav a {
+		font-family: var(--display);
+		font-weight: 600;
+		color: var(--merengue);
+		text-decoration: none;
+		padding-block: 0.25rem;
+		border-bottom: 2px solid transparent;
+	}
+	nav a:hover,
+	nav a[aria-current='page'] {
+		border-bottom-color: var(--framboesa);
+		color: var(--merengue);
+	}
+</style>

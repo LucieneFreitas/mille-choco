@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import { CATEGORIES } from '../../consts';
+
+const recipes = (await getCollection('receitas')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<Base title="Todas as receitas" description="Todas as receitas de doces leves do MILLE CHOCO.">
+	<div class="container topo">
+		<h1>Todas as receitas</h1>
+		<p>{recipes.length} receitas de doces com menos açúcar. Escolha uma categoria ou role a lista.</p>
+		<ul class="filtros">
+			{
+				Object.entries(CATEGORIES).map(([slug, c]) => (
+					<li>
+						<a class="etiqueta" href={`/categorias/${slug}/`}>
+							{c.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+	<div class="container grade">
+		{recipes.map((r) => <RecipeCard recipe={r} />)}
+	</div>
+</Base>
+
+<style>
+	.topo {
+		padding-block: 3rem 2.5rem;
+	}
+	.topo p {
+		max-width: 50ch;
+	}
+	.filtros {
+		list-style: none;
+		padding: 0;
+		margin: 1rem 0 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.grade {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+		gap: 3rem 2rem;
+	}
+</style>

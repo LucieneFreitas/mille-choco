@@ -1,0 +1,85 @@
+---
+import { SITE_TITLE, CATEGORIES } from '../consts';
+const year = new Date().getFullYear();
+---
+
+<footer>
+	<div class="container rodape">
+		<div>
+			<p class="marca">{SITE_TITLE}</p>
+			<p>Doces com menos açúcar, mais cacau e ingredientes que você encontra no mercado.</p>
+		</div>
+		<nav aria-label="Categorias">
+			<p class="titulo">Categorias</p>
+			<ul>
+				{
+					Object.entries(CATEGORIES).map(([slug, c]) => (
+						<li>
+							<a href={`/categorias/${slug}/`}>{c.label}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+		<p class="nota">
+			Calorias por porção são estimativas. Se você tem diabetes ou segue uma dieta específica,
+			converse com seu nutricionista.
+		</p>
+		<p class="copy">© {year} {SITE_TITLE}. <a href="/rss.xml">Receba as receitas novas por RSS</a>.</p>
+	</div>
+</footer>
+
+<style>
+	footer {
+		background: var(--cacau);
+		color: var(--rosa);
+		margin-top: 6rem;
+		padding-block: 3rem 2rem;
+		font-size: 1rem;
+	}
+	.rodape {
+		display: grid;
+		grid-template-columns: 2fr 1fr;
+		gap: 2rem 3rem;
+	}
+	.marca {
+		font-family: var(--display);
+		font-weight: 800;
+		font-size: 2rem;
+		letter-spacing: -0.03em;
+		color: var(--merengue);
+		margin-bottom: 0.25rem;
+	}
+	.titulo {
+		font-family: var(--display);
+		font-weight: 700;
+		color: var(--merengue);
+		margin-bottom: 0.5rem;
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	a {
+		color: var(--pistache);
+	}
+	a:hover {
+		color: var(--merengue);
+	}
+	.nota,
+	.copy {
+		grid-column: 1 / -1;
+		margin: 0;
+		font-size: 0.9375rem;
+		max-width: 60ch;
+	}
+	.copy {
+		opacity: 0.75;
+	}
+	@media (max-width: 40rem) {
+		.rodape {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

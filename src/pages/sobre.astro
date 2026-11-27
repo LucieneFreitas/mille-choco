@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Sobre" description="Quem está por trás do MILLE CHOCO e como as receitas são feitas.">
+	<div class="container texto">
+		<h1>Sobre o MILLE CHOCO</h1>
+		<p>
+			O MILLE CHOCO nasceu de uma vontade simples: comer chocolate todo dia sem sentir que estou
+			fazendo algo errado. Aqui você encontra doces com menos açúcar, mais cacau e ingredientes
+			que dá para comprar no mercado do bairro.
+		</p>
+		<h2>Como as receitas são pensadas</h2>
+		<ul>
+			<li>Açúcar refinado sai de cena. Tâmara, banana, fruta e adoçantes como eritritol e xilitol entram no lugar.</li>
+			<li>Chocolate com pelo menos 70% de cacau, que tem mais sabor e menos açúcar.</li>
+			<li>Farinhas de aveia, amêndoa e coco no lugar da farinha branca, quando faz sentido.</li>
+			<li>Porções honestas, com uma estimativa de calorias em cada receita.</li>
+		</ul>
+		<h2>Um aviso importante</h2>
+		<p>
+			Doce leve ainda é doce. As calorias informadas são aproximadas e mudam conforme as marcas
+			que você usa. Se você tem diabetes, alguma alergia ou segue uma dieta com acompanhamento,
+			fale com seu nutricionista antes de adaptar as receitas.
+		</p>
+	</div>
+</Base>
+
+<style>
+	.texto {
+		max-width: var(--leitura);
+		margin-inline: max(1.25rem, (100% - var(--largura)) / 2);
+		padding-top: 3rem;
+	}
+	h2 {
+		margin-top: 2.5rem;
+	}
+	li {
+		margin-bottom: 0.5rem;
+	}
+	li::marker {
+		color: var(--framboesa);
+	}
+</style>

@@ -1,0 +1,115 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIES } from '../consts';
+import Ilustracao from './Ilustracao.astro';
+
+interface Props {
+	recipe: CollectionEntry<'receitas'>;
+	size?: 'normal' | 'destaque';
+}
+const { recipe, size = 'normal' } = Astro.props;
+const { title, description, category, time, kcal, image, imageAlt, imageCredit, illustration } = recipe.data;
+const cat = CATEGORIES[category];
+const href = `/receitas/${recipe.id}/`;
+---
+
+<article class:list={['card', size]}>
+	<a class="capa" href={href} tabindex="-1" aria-hidden="true" style={`--cor: ${cat.color}`}>
+		{
+			image ? (
+				<>
+					<Image src={image} alt={imageAlt ?? ''} widths={[400, 800, 1200]} sizes="(max-width: 40rem) 100vw, 50vw" />
+					{imageCredit && <span class="aviso">Foto ilustrativa</span>}
+				</>
+			) : (
+				<Ilustracao class="desenho" name={illustration ?? cat.illustration} />
+			)
+		}
+	</a>
+	<div class="texto">
+		<a class="etiqueta" href={`/categorias/${category}/`}>{cat.label}</a>
+		<h3><a href={href}>{title}</a></h3>
+		<p>{description}</p>
+		<p class="info">{time} min, cerca de {kcal} kcal por porção</p>
+	</div>
+</article>
+
+<style>
+	.card {
+		display: grid;
+		gap: 1rem;
+	}
+	.capa {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 4 / 3;
+		border-radius: var(--raio-grande) var(--raio-grande) var(--raio-grande) var(--raio-pequeno);
+		background: var(--cor);
+		overflow: hidden;
+		text-decoration: none;
+		position: relative;
+	}
+	.aviso {
+		position: absolute;
+		left: 0.75rem;
+		bottom: 0.75rem;
+		font-family: var(--display);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		padding: 0.15em 0.65em;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--cacau) 80%, transparent);
+		color: var(--merengue);
+	}
+	.capa :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.capa :global(.desenho) {
+		width: 82%;
+		height: 82%;
+		transition: transform 200ms ease;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.card:hover .capa :global(.desenho) {
+			transform: rotate(-3deg) scale(1.04);
+		}
+	}
+	h3 {
+		margin: 0.5rem 0 0.35rem;
+	}
+	h3 a {
+		color: var(--cacau);
+		text-decoration: none;
+	}
+	h3 a:hover {
+		text-decoration: underline;
+		text-decoration-color: var(--framboesa);
+	}
+	.texto p {
+		margin: 0 0 0.5rem;
+	}
+	.info {
+		font-family: var(--display);
+		font-size: 0.9375rem;
+		color: var(--cacau-claro);
+	}
+
+	.destaque {
+		grid-template-columns: 1.2fr 1fr;
+		align-items: center;
+		gap: 2.5rem;
+	}
+	.destaque h3 {
+		font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+		font-weight: 800;
+	}
+	@media (max-width: 48rem) {
+		.destaque {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+		}
+	}
+</style>

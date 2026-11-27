@@ -1,0 +1,223 @@
+---
+// Desenhos chapados usados no lugar da foto da receita.
+// O fundo vem de quem usa (a cor da categoria em --cor); as "mordidas" usam a mesma cor.
+import type { IllustrationKey } from '../consts';
+
+interface Props {
+	name: IllustrationKey;
+	class?: string;
+}
+const { name, class: className } = Astro.props;
+
+const C = {
+	cacau: '#2b1510',
+	cacauMeio: '#46241a',
+	cacauBrilho: '#5c3124',
+	rosa: '#f6dde3',
+	rosaForte: '#f08aa8',
+	framboesa: '#d93a6a',
+	framboesaEscuro: '#b02852',
+	pistache: '#c8ddb0',
+	caramelo: '#e9a23b',
+	massa: '#e8b46a',
+	massaBorda: '#c98d43',
+	palito: '#f3dcb4',
+	merengue: '#fff6f8',
+};
+
+// Borda de chocolate com gotas, da direita para a esquerda.
+function bordaComGotas(xDir: number, xEsq: number, y: number, gotas: [number, number, number][]) {
+	let d = `L${xDir} ${y}`;
+	for (const [x, w, l] of [...gotas].sort((a, b) => b[0] - a[0])) {
+		d += ` L${x + w / 2} ${y}`;
+		d += ` C${x + w * 0.1} ${y} ${x + w * 0.42} ${y + l} ${x} ${y + l}`;
+		d += ` C${x - w * 0.42} ${y + l} ${x - w * 0.1} ${y} ${x - w / 2} ${y}`;
+	}
+	return d + ` L${xEsq} ${y}`;
+}
+
+// Brigadeiros: forminha + bolinha + granulado.
+const granulado: [number, number, number, string][] = [
+	[-10, -11, 25, C.rosa], [5, -15, -35, C.caramelo], [13, -4, 65, C.pistache],
+	[-14, 2, -15, C.caramelo], [1, -2, 80, C.rosa], [9, 9, 10, C.rosa], [-5, 11, -50, C.pistache],
+];
+const brigadeiros = [
+	{ cx: 66, cy: 64, r: 20 },
+	{ cx: 134, cy: 64, r: 20 },
+	{ cx: 100, cy: 84, r: 25 },
+];
+
+// Cookies: gotas de chocolate (posição relativa ao raio, rotação).
+const gotasCookie: [number, number, number][] = [
+	[-0.45, -0.35, 20], [0.15, -0.55, -30], [0.5, -0.1, 45], [-0.1, 0.05, -10],
+	[-0.55, 0.3, 60], [0.25, 0.45, 15], [0.05, -0.25, 75],
+];
+---
+
+<svg
+	class={className}
+	viewBox="0 0 200 150"
+	preserveAspectRatio="xMidYMid meet"
+	aria-hidden="true"
+	focusable="false"
+>
+	{
+		name === 'barra' && (
+			<g>
+				<ellipse cx="100" cy="138" rx="50" ry="5" fill="#000" opacity="0.14" />
+				<g transform="rotate(-14 100 78)">
+					<rect x="62" y="20" width="76" height="114" rx="8" fill={C.cacau} />
+					{[0, 1].map((col) =>
+						[0, 1, 2, 3].map((row) => (
+							<rect x={69 + col * 32} y={27 + row * 26} width="26" height="21" rx="3" fill={C.cacauMeio} />
+						)),
+					)}
+					<rect x="71" y="29" width="3" height="14" rx="1.5" fill={C.cacauBrilho} />
+					<path
+						d="M58 98 l7 -6 l7 6 l7 -6 l7 6 l7 -6 l7 6 l7 -6 l7 6 l7 -6 l7 6 l7 -6 l7 6 V138 H58 Z"
+						fill={C.rosa}
+					/>
+					<rect x="58" y="113" width="84" height="12" fill={C.framboesa} />
+					<circle cx="139" cy="22" r="15" fill="var(--cor)" />
+					<circle cx="125" cy="15" r="9" fill="var(--cor)" />
+				</g>
+			</g>
+		)
+	}
+
+	{
+		name === 'bombom' && (
+			<g>
+				<ellipse cx="100" cy="124" rx="70" ry="5" fill="#000" opacity="0.14" />
+				{brigadeiros.map(({ cx, cy, r }) => {
+					const topo = cy + r * 0.3;
+					const base = cy + r * 1.25;
+					const larg = r * 1.25;
+					const pregas = [-0.6, -0.3, 0, 0.3, 0.6];
+					return (
+						<g>
+							<path
+								d={`M${cx - larg} ${topo} L${cx + larg} ${topo} L${cx + larg * 0.72} ${base} L${cx - larg * 0.72} ${base} Z`}
+								fill={C.rosa}
+							/>
+							{pregas.map((p) => (
+								<line
+									x1={cx + p * larg}
+									y1={topo + 2}
+									x2={cx + p * larg * 0.72}
+									y2={base - 1}
+									stroke={C.framboesa}
+									stroke-width="1.5"
+									opacity="0.5"
+								/>
+							))}
+							<circle cx={cx} cy={cy} r={r} fill={C.cacau} />
+							<ellipse cx={cx - r * 0.38} cy={cy - r * 0.45} rx={r * 0.22} ry={r * 0.12} fill={C.merengue} opacity="0.22" transform={`rotate(-30 ${cx - r * 0.38} ${cy - r * 0.45})`} />
+							{granulado.map(([dx, dy, rot, cor]) => {
+								const x = cx + (dx * r) / 25;
+								const y = cy + (dy * r) / 25;
+								return <rect x={x - 3.5} y={y - 1.3} width="7" height="2.6" rx="1.3" fill={cor} transform={`rotate(${rot} ${x} ${y})`} />;
+							})}
+						</g>
+					);
+				})}
+			</g>
+		)
+	}
+
+	{
+		name === 'cookie' && (
+			<g>
+				<ellipse cx="100" cy="136" rx="62" ry="5" fill="#000" opacity="0.14" />
+				{[
+					{ cx: 130, cy: 60, r: 34, mordida: true },
+					{ cx: 86, cy: 86, r: 44, mordida: false },
+				].map(({ cx, cy, r, mordida }) => (
+					<g>
+						<circle cx={cx} cy={cy} r={r} fill={C.massa} stroke={C.massaBorda} stroke-width="4" />
+						{gotasCookie.map(([dx, dy, rot]) => {
+							const x = cx + dx * r;
+							const y = cy + dy * r;
+							const t = r / 44;
+							return <rect x={x - 5 * t} y={y - 4 * t} width={10 * t} height={8 * t} rx={2.5 * t} fill={C.cacau} transform={`rotate(${rot} ${x} ${y})`} />;
+						})}
+						{mordida && (
+							<g fill="var(--cor)">
+								<circle cx={cx + r * 0.85} cy={cy - r * 0.6} r={r * 0.36} />
+								<circle cx={cx + r * 1.02} cy={cy - r * 0.1} r={r * 0.28} />
+							</g>
+						)}
+					</g>
+				))}
+				<circle cx="140" cy="112" r="3" fill={C.massa} />
+				<circle cx="150" cy="118" r="2" fill={C.massa} />
+				<circle cx="34" cy="120" r="2.5" fill={C.massa} />
+			</g>
+		)
+	}
+
+	{
+		name === 'picole' && (
+			<g>
+				<ellipse cx="100" cy="142" rx="34" ry="4" fill="#000" opacity="0.14" />
+				<g transform="rotate(10 100 80)">
+					<rect x="92" y="96" width="16" height="44" rx="8" fill={C.palito} />
+					<path d="M66 52 a34 34 0 0 1 68 0 V106 a8 8 0 0 1 -8 8 H74 a8 8 0 0 1 -8 -8 Z" fill={C.rosaForte} />
+					<g fill={C.framboesa} opacity="0.7">
+						<ellipse cx="80" cy="88" rx="4" ry="2.5" />
+						<ellipse cx="112" cy="96" rx="5" ry="3" />
+						<ellipse cx="98" cy="80" rx="3" ry="2" />
+						<ellipse cx="122" cy="78" rx="3.5" ry="2.2" />
+						<ellipse cx="88" cy="104" rx="3" ry="2" />
+					</g>
+					<path
+						d={`M66 52 a34 34 0 0 1 68 0 ${bordaComGotas(134, 66, 58, [[76, 10, 12], [95, 12, 22], [113, 9, 9], [126, 10, 16]])} Z`}
+						fill={C.cacau}
+					/>
+					<rect x="76" y="30" width="6" height="18" rx="3" fill={C.merengue} opacity="0.3" />
+				</g>
+			</g>
+		)
+	}
+
+	{
+		name === 'caneca' && (
+			<g>
+				<ellipse cx="100" cy="138" rx="52" ry="5" fill="#000" opacity="0.14" />
+				<g fill="none" stroke={C.rosa} stroke-width="4" stroke-linecap="round" opacity="0.8">
+					<path d="M84 26 c-7 -6 7 -10 0 -18" />
+					<path d="M108 22 c-7 -6 7 -10 0 -16" />
+				</g>
+				<path d="M58 66 C58 42 80 34 99 34 C122 34 140 44 140 66 Z" fill={C.cacau} />
+				<ellipse cx="82" cy="48" rx="7" ry="3.5" fill={C.cacauBrilho} transform="rotate(-20 82 48)" />
+				<path d="M140 80 h8 a14 14 0 0 1 0 28 h-8" fill="none" stroke={C.merengue} stroke-width="10" />
+				<path d="M58 64 H140 V118 a14 14 0 0 1 -14 14 H72 a14 14 0 0 1 -14 -14 Z" fill={C.merengue} />
+				<rect x="58" y="100" width="82" height="10" fill={C.framboesa} />
+				<path d={`M58 64 H140 ${bordaComGotas(140, 58, 68, [[76, 10, 8], [94, 12, 18], [124, 10, 11]])} Z`} fill={C.cacau} />
+			</g>
+		)
+	}
+
+	{
+		name === 'mousse' && (
+			<g>
+				<ellipse cx="100" cy="140" rx="40" ry="4" fill="#000" opacity="0.14" />
+				<path d="M62 44 H138 L129 126 a8 8 0 0 1 -8 7 H79 a8 8 0 0 1 -8 -7 Z" fill={C.rosa} opacity="0.35" />
+				<path d="M67 56 H133 L126 122 a6 6 0 0 1 -6 5 H80 a6 6 0 0 1 -6 -5 Z" fill={C.cacau} />
+				<path d="M70 86 H130 L129 96 H71 Z" fill={C.rosa} opacity="0.85" />
+				<path d="M68 58 C70 40 86 32 100 32 C114 32 130 40 132 58 Z" fill={C.cacau} />
+				<path d="M82 50 C90 42 108 40 118 48" fill="none" stroke={C.cacauBrilho} stroke-width="3" stroke-linecap="round" />
+				<path d="M62 44 H138 L129 126 a8 8 0 0 1 -8 7 H79 a8 8 0 0 1 -8 -7 Z" fill="none" stroke={C.rosa} stroke-width="3" />
+				<rect x="70" y="60" width="4" height="54" rx="2" fill={C.merengue} opacity="0.35" transform="rotate(-6 72 87)" />
+				<path d="M106 40 C93 31 93 15 106 18 C119 15 119 31 106 40 Z" fill={C.framboesa} />
+				<g fill={C.caramelo}>
+					<circle cx="101" cy="26" r="1" />
+					<circle cx="110" cy="25" r="1" />
+					<circle cx="105" cy="32" r="1" />
+				</g>
+				<ellipse cx="100" cy="17" rx="6" ry="2.5" fill={C.pistache} transform="rotate(-25 100 17)" />
+				<ellipse cx="112" cy="17" rx="6" ry="2.5" fill={C.pistache} transform="rotate(25 112 17)" />
+			</g>
+		)
+	}
+</svg>

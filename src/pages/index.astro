@@ -1,0 +1,181 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Drip from '../components/Drip.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import { CATEGORIES } from '../consts';
+
+const recipes = (await getCollection('receitas')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const featured = recipes.find((r) => r.data.featured) ?? recipes[0];
+const latest = recipes.filter((r) => r !== featured).slice(0, 3);
+---
+
+<Base compactHeader={false}>
+	<section class="hero">
+		<div class="container">
+			<h1 class="logo" aria-label="MILLE CHOCO">
+				<span class="linha" aria-hidden="true">MILLE</span>
+				<span class="linha" aria-hidden="true">CHOCO</span>
+			</h1>
+			<p class="lema">
+				Doces de chocolate e outras delícias com menos açúcar, para comer sem culpa e repetir
+				amanhã.
+			</p>
+		</div>
+	</section>
+	<Drip />
+
+	{
+		featured && (
+			<section class="container bloco" aria-labelledby="t-destaque">
+				<h2 id="t-destaque">Receita da semana</h2>
+				<RecipeCard recipe={featured} size="destaque" />
+			</section>
+		)
+	}
+
+	<section class="container bloco" aria-labelledby="t-novas">
+		<div class="cabeca">
+			<h2 id="t-novas">Receitas novas</h2>
+			<a href="/receitas/">Ver todas as receitas</a>
+		</div>
+		<div class="grade">
+			{latest.map((r) => <RecipeCard recipe={r} />)}
+		</div>
+	</section>
+
+	<section class="container bloco" aria-labelledby="t-cat">
+		<h2 id="t-cat">O que você quer comer hoje?</h2>
+		<ul class="categorias">
+			{
+				Object.entries(CATEGORIES).map(([slug, c]) => (
+					<li>
+						<a href={`/categorias/${slug}/`} style={`--cor: ${c.color}`}>
+							{c.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>
+
+<style>
+	.hero {
+		background: var(--cacau);
+		color: var(--merengue);
+		padding-block: clamp(2rem, 6vw, 5rem) 1rem;
+	}
+	.logo {
+		font-size: clamp(4.5rem, 19vw, 15rem);
+		font-weight: 800;
+		font-stretch: 75%;
+		line-height: 0.82;
+		letter-spacing: -0.055em;
+		margin: 0 0 1.5rem;
+		color: var(--rosa);
+	}
+	.lema {
+		font-size: clamp(1.125rem, 2vw, 1.375rem);
+		max-width: 34ch;
+		margin: 0;
+	}
+
+	/* Abertura: as linhas do nome sobem, depois a frase aparece; o escorrido vem em seguida (Drip). */
+	.linha {
+		display: block;
+		animation: subir 900ms var(--ease-out) both;
+	}
+	.linha + .linha {
+		animation-delay: 90ms;
+	}
+	.lema {
+		animation: aparecer 600ms var(--ease-out) 380ms both;
+	}
+	@keyframes subir {
+		from {
+			clip-path: inset(0 0 100% 0);
+			transform: translateY(35%);
+		}
+		to {
+			clip-path: inset(0 0 -10% 0);
+			transform: translateY(0);
+		}
+	}
+	@keyframes aparecer {
+		from {
+			opacity: 0;
+			transform: translateY(0.5rem);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.linha,
+		.lema {
+			animation-name: surgir;
+			animation-duration: 400ms;
+		}
+		@keyframes surgir {
+			from {
+				opacity: 0;
+			}
+			to {
+				opacity: 1;
+			}
+		}
+	}
+
+	.bloco {
+		margin-top: clamp(3rem, 7vw, 5.5rem);
+	}
+	.cabeca {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+		margin-bottom: 1.5rem;
+	}
+	.cabeca h2 {
+		margin: 0;
+	}
+	.cabeca a {
+		font-family: var(--display);
+		font-weight: 600;
+	}
+	.grade {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+		gap: 3rem 2rem;
+	}
+
+	.categorias {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+	.categorias a {
+		display: inline-block;
+		font-family: var(--display);
+		font-weight: 700;
+		font-size: clamp(1.25rem, 3vw, 2rem);
+		padding: 0.4em 1em;
+		border-radius: 999px;
+		border: 3px solid var(--cor);
+		color: var(--cacau);
+		text-decoration: none;
+		transition: background-color 0.15s, color 0.15s;
+	}
+	.categorias a:hover {
+		background: var(--cor);
+		color: var(--merengue);
+	}
+</style>

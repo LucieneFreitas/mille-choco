@@ -1,0 +1,308 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { CATEGORIES } from '../../consts';
+import Ilustracao from '../../components/Ilustracao.astro';
+
+export async function getStaticPaths() {
+	const recipes = await getCollection('receitas');
+	return recipes.map((recipe) => ({ params: { id: recipe.id }, props: { recipe } }));
+}
+
+interface Props {
+	recipe: CollectionEntry<'receitas'>;
+}
+const { recipe } = Astro.props;
+const { Content } = await render(recipe);
+const d = recipe.data;
+const cat = CATEGORIES[d.category];
+const date = d.pubDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title={d.title} description={d.description}>
+	<article>
+		<header class="container cabecalho">
+			<div>
+				<a class="etiqueta" href={`/categorias/${d.category}/`}>{cat.label}</a>
+				<h1>{d.title}</h1>
+				<p class="resumo">{d.description}</p>
+				<p class="data">Publicada em <time datetime={d.pubDate.toISOString()}>{date}</time></p>
+			</div>
+			{
+				d.image ? (
+					<figure class="foto">
+						<Image src={d.image} alt={d.imageAlt ?? ''} widths={[600, 900, 1200]} sizes="(max-width: 52rem) 100vw, 30vw" />
+						{d.imageCredit && (
+							<figcaption>
+								Foto ilustrativa de <a href={d.imageCredit.url} rel="noopener">{d.imageCredit.name}</a>, via Pexels.
+								O doce da receita pode ficar diferente.
+							</figcaption>
+						)}
+					</figure>
+				) : (
+					<div class="selo" style={`--cor: ${cat.color}`}>
+						<Ilustracao name={d.illustration ?? cat.illustration} />
+					</div>
+				)
+			}
+		</header>
+
+		<div class="container">
+			<dl class="ficha">
+				<div><dt>Tempo</dt><dd>{d.time} min</dd></div>
+				<div><dt>Rende</dt><dd>{d.servings}</dd></div>
+				<div><dt>Por porção</dt><dd>cerca de {d.kcal} kcal</dd></div>
+				<div><dt>Açúcar</dt><dd>{d.sugar}</dd></div>
+			</dl>
+		</div>
+
+		<div class="container corpo">
+			<div class="historia">
+				<Content />
+			</div>
+
+			<section class="ingredientes" aria-labelledby="t-ing">
+				<h2 id="t-ing">Ingredientes</h2>
+				<p class="dica-uso">Marque o que você já separou.</p>
+				<ul>
+					{
+						d.ingredients.map((item, i) => (
+							<li>
+								<input type="checkbox" id={`ing-${i}`} />
+								<label for={`ing-${i}`}><span class="risco">{item}</span></label>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+
+			<section class="preparo" aria-labelledby="t-prep">
+				<h2 id="t-prep">Modo de preparo</h2>
+				<ol>
+					{d.steps.map((s) => <li>{s}</li>)}
+				</ol>
+				{
+					d.tip && (
+						<aside class="dica">
+							<h3>Dica</h3>
+							<p>{d.tip}</p>
+						</aside>
+					)
+				}
+			</section>
+		</div>
+	</article>
+</Base>
+
+<style>
+	.cabecalho {
+		padding-block: 3rem 2rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(14rem, 30vw, 22rem);
+		align-items: center;
+		gap: 2rem 4rem;
+	}
+	.selo {
+		aspect-ratio: 1;
+		display: grid;
+		place-items: center;
+		background: var(--cor);
+		border-radius: 50% 50% 50% var(--raio-pequeno);
+	}
+	.selo :global(svg) {
+		width: 86%;
+		height: auto;
+	}
+	@media (max-width: 52rem) {
+		.cabecalho {
+			grid-template-columns: 1fr;
+		}
+		.selo {
+			display: none;
+		}
+		.foto {
+			max-width: 18rem;
+		}
+	}
+	.cabecalho h1 {
+		margin-top: 1rem;
+	}
+	.resumo {
+		font-size: 1.375rem;
+		max-width: 40ch;
+	}
+	.data {
+		font-family: var(--display);
+		font-size: 0.9375rem;
+		color: var(--cacau-claro);
+		margin: 0;
+	}
+	.foto {
+		margin: 0;
+	}
+	.foto :global(img) {
+		width: 100%;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border-radius: 50% 50% 50% var(--raio-pequeno);
+	}
+	.foto figcaption {
+		font-family: var(--display);
+		font-size: 0.875rem;
+		line-height: 1.4;
+		color: var(--cacau-claro);
+		margin-top: 0.75rem;
+	}
+	.foto figcaption a {
+		color: inherit;
+	}
+
+	.ficha {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		margin: 0;
+		background: var(--cacau);
+		color: var(--merengue);
+		border-radius: var(--raio-grande) var(--raio-grande) var(--raio-grande) var(--raio-pequeno);
+		padding: 1.5rem 2rem;
+		gap: 1.5rem;
+	}
+	.ficha dt {
+		font-family: var(--display);
+		font-size: 0.9375rem;
+		color: var(--pistache);
+	}
+	.ficha dd {
+		margin: 0;
+		font-family: var(--display);
+		font-weight: 700;
+		font-size: 1.25rem;
+		line-height: 1.2;
+	}
+
+	.corpo {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+		grid-template-areas:
+			'historia historia'
+			'ingredientes preparo';
+		gap: 3rem 4rem;
+		margin-top: 3rem;
+	}
+	.historia {
+		grid-area: historia;
+		max-width: var(--leitura);
+		font-size: 1.1875rem;
+		line-height: 1.75;
+	}
+	.ingredientes {
+		grid-area: ingredientes;
+		align-self: start;
+		position: sticky;
+		top: 1.5rem;
+		background: var(--rosa);
+		border-radius: var(--raio-grande);
+		padding: 1.75rem;
+	}
+	.preparo {
+		grid-area: preparo;
+	}
+	.dica-uso {
+		font-size: 0.9375rem;
+		margin-top: -0.25rem;
+	}
+	.ingredientes ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.ingredientes li {
+		display: flex;
+		gap: 0.75rem;
+		align-items: baseline;
+		padding-block: 0.4rem;
+	}
+	.ingredientes input {
+		accent-color: var(--framboesa);
+		width: 1.15rem;
+		height: 1.15rem;
+		flex: none;
+		translate: 0 0.15rem;
+	}
+	.ingredientes label {
+		cursor: pointer;
+	}
+	/* Ao marcar, um traço risca o ingrediente da esquerda para a direita. */
+	.ingredientes label {
+		transition: opacity 200ms ease;
+	}
+	.risco {
+		background: linear-gradient(var(--framboesa), var(--framboesa)) no-repeat 0 58% / 0% 2px;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+		transition: background-size 250ms var(--ease-out);
+	}
+	.ingredientes input:checked + label {
+		opacity: 0.6;
+	}
+	.ingredientes input:checked + label .risco {
+		background-size: 100% 2px;
+	}
+	.ingredientes input:active {
+		transform: scale(0.9);
+	}
+	.ingredientes input {
+		transition: transform 120ms ease;
+	}
+
+	.preparo ol {
+		list-style: none;
+		counter-reset: passo;
+		padding: 0;
+		margin: 0;
+	}
+	.preparo li {
+		counter-increment: passo;
+		display: grid;
+		grid-template-columns: 2rem 1fr;
+		gap: 0.75rem;
+		margin-bottom: 1.5rem;
+		max-width: 38rem;
+	}
+	.preparo li::before {
+		content: counter(passo);
+		font-family: var(--display);
+		font-weight: 800;
+		font-size: 2.25rem;
+		line-height: 1;
+		color: var(--framboesa);
+	}
+	.dica {
+		margin-top: 2rem;
+		background: color-mix(in srgb, var(--pistache) 55%, transparent);
+		padding: 1.25rem 1.5rem;
+		border-radius: var(--raio-grande) var(--raio-grande) var(--raio-grande) var(--raio-pequeno);
+		max-width: 38rem;
+	}
+	.dica h3 {
+		margin-bottom: 0.35rem;
+	}
+	.dica p {
+		margin: 0;
+	}
+
+	@media (max-width: 52rem) {
+		.ficha {
+			grid-template-columns: repeat(2, 1fr);
+		}
+		.corpo {
+			grid-template-columns: 1fr;
+			grid-template-areas: 'historia' 'ingredientes' 'preparo';
+		}
+		.ingredientes {
+			position: static;
+		}
+	}
+</style>
